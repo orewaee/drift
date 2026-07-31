@@ -1,0 +1,10 @@
+[package]
+name = "drift-proto"
+version = "0.1.0"
+edition = "2024"
+description = "Shared protocol types for the Drift P2P tunneling utility"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+rand = { workspace = true }

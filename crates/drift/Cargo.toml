@@ -1,0 +1,19 @@
+[package]
+name = "drift"
+version = "0.1.0"
+edition = "2024"
+description = "P2P tunneling client for the Drift utility"
+
+[[bin]]
+name = "drift"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { workspace = true }
+clap = { workspace = true }
+libp2p = { workspace = true }
+libp2p-stream = { workspace = true }
+drift-proto = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

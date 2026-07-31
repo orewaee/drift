@@ -1,0 +1,13 @@
+[package]
+name = "drift-relay"
+version = "0.1.0"
+edition = "2024"
+description = "Signaling server for the Drift P2P tunneling utility"
+
+[dependencies]
+tokio = { workspace = true }
+clap = { workspace = true }
+drift-proto = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
