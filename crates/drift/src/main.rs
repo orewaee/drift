@@ -22,6 +22,7 @@ use crate::swarm::{Net, NetEvent, TUNNEL_PROTOCOL};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(45);
 const LISTEN_ADDR_TIMEOUT: Duration = Duration::from_secs(10);
+const LISTEN_ADDR_QUIET: Duration = Duration::from_millis(300);
 const MAX_ROOM_CODE_ATTEMPTS: usize = 5;
 const MAX_DIAL_ATTEMPTS: usize = 3;
 
@@ -147,6 +148,7 @@ async fn establish(
         if attempt > 0 {
             tokio::time::sleep(Duration::from_millis(500)).await;
         }
+        tracing::debug!(%peer_id, ?candidates, "dialing peer");
         net.dial(peer_id, candidates.clone());
         match tokio::time::timeout(CONNECT_TIMEOUT, wait_for_connection(net, peer_id)).await {
             Ok(Ok(())) => return Ok(()),
@@ -176,8 +178,20 @@ async fn wait_for_connection(net: &mut Net, peer_id: PeerId) -> Result<(), ()> {
 
 async fn wait_for_listen_addresses(net: &mut Net) -> anyhow::Result<Vec<Multiaddr>> {
     tokio::time::timeout(LISTEN_ADDR_TIMEOUT, async {
+        let mut addrs = Vec::new();
         loop {
-            if let Some(NetEvent::ListenAddrs(addrs)) = net.next().await {
+            let event = match tokio::time::timeout(LISTEN_ADDR_QUIET, net.next()).await {
+                Ok(Some(NetEvent::ListenAddrs(update))) => update,
+                _ => return addrs,
+            };
+            let before = addrs.len();
+            for addr in event {
+                if !addrs.contains(&addr) {
+                    tracing::debug!(%addr, "discovered listen address");
+                    addrs.push(addr);
+                }
+            }
+            if addrs.len() == before {
                 return addrs;
             }
         }

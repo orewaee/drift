@@ -119,8 +119,14 @@ async fn run(
                     SwarmEvent::ConnectionEstablished { peer_id, .. } => {
                         let _ = events.send(NetEvent::Connected { peer_id });
                     }
-                    SwarmEvent::ConnectionClosed { peer_id, .. } => {
-                        let _ = events.send(NetEvent::Disconnected { peer_id });
+                    SwarmEvent::ConnectionClosed {
+                        peer_id,
+                        num_established,
+                        ..
+                    } => {
+                        if num_established == 0 {
+                            let _ = events.send(NetEvent::Disconnected { peer_id });
+                        }
                     }
                     SwarmEvent::OutgoingConnectionError {
                         peer_id: Some(peer_id),
